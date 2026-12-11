@@ -1,4 +1,4 @@
-const CACHE_NAME = "absensi-spandigo-v5";
+const CACHE_NAME = "absensi-spandigo-v6";
 const ASSETS_TO_CACHE = [
   "./",
   "./index.html",
@@ -30,6 +30,21 @@ self.addEventListener("fetch", (event) => {
     return;
   }
 
+  // Strategi Network-First untuk halaman HTML agar update dari GitHub langsung tampil
+  if (event.request.mode === "navigate" || event.request.url.endsWith("index.html")) {
+    event.respondWith(
+      fetch(event.request)
+        .then((networkResponse) => {
+          const copy = networkResponse.clone();
+          caches.open(CACHE_NAME).then((cache) => cache.put(event.request, copy));
+          return networkResponse;
+        })
+        .catch(() => caches.match(event.request))
+    );
+    return;
+  }
+
+  // Strategi Cache-First untuk library besar (QR & Excel) agar hemat kuota dan cepat
   event.respondWith(
     caches.match(event.request).then((cachedResponse) => {
       return cachedResponse || fetch(event.request);
