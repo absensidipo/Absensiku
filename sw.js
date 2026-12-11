@@ -1,9 +1,10 @@
-const CACHE_NAME = "absensi-spandigo-v4";
+const CACHE_NAME = "absensi-spandigo-v5";
 const ASSETS_TO_CACHE = [
   "./",
   "./index.html",
   "./manifest.json",
-  "./html5-qrcode.min.js"
+  "./html5-qrcode.min.js",
+  "./xlsx.full.min.js"
 ];
 
 self.addEventListener("install", (event) => {
@@ -25,7 +26,6 @@ self.addEventListener("activate", (event) => {
 });
 
 self.addEventListener("fetch", (event) => {
-  // Jangan cache permintaan API ke Google Apps Script
   if (event.request.url.includes("script.google.com")) {
     return;
   }
