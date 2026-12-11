@@ -42,8 +42,8 @@
     .login-header { text-align: center; margin-bottom: 20px; }
     .login-header h2 { margin: 0; font-size: 18px; color: var(--primary-dark); }
     .login-header p { margin: 4px 0 0; font-size: 12px; color: var(--muted); }
-    .form-group { margin-bottom: 14px; }
-    .form-group label { display: block; font-size: 12px; font-weight: 700; margin-bottom: 6px; color: #334155; }
+    .form-group { margin-bottom: 12px; }
+    .form-group label { display: block; font-size: 12px; font-weight: 700; margin-bottom: 5px; color: #334155; }
 
     /* HEADER APLIKASI */
     header {
@@ -91,14 +91,17 @@
     .btn {
       border: none;
       border-radius: 8px;
-      padding: 9px 14px;
-      font-size: 13px;
+      padding: 8px 12px;
+      font-size: 12px;
       font-weight: 600;
       cursor: pointer;
     }
+    .btn-sm { padding: 5px 9px; font-size: 11px; border-radius: 6px; }
     .btn-block { width: 100%; padding: 11px; font-size: 14px; }
     .btn-primary { background: var(--primary); color: #fff; }
     .btn-success { background: var(--success); color: #fff; }
+    .btn-warning { background: var(--warning); color: #fff; }
+    .btn-danger { background: var(--danger); color: #fff; }
     .btn-outline { background: #e2e8f0; color: var(--text); }
     .btn:disabled { opacity: 0.5; cursor: not-allowed; }
 
@@ -190,6 +193,7 @@
       padding: 8px 0;
       border-bottom: 1px solid #f1f5f9;
       font-size: 13px;
+      gap: 8px;
     }
     .badge-sync {
       font-size: 11px;
@@ -259,7 +263,6 @@
       <input type="password" id="loginPassword" placeholder="Masukkan kata sandi..." onkeypress="if(event.key==='Enter') handleLogin()" />
     </div>
 
-    <!-- Dropdown Kelas (Hanya muncul jika memilih Guru) -->
     <div id="guruKelasGroup" class="form-group" style="display:none;">
       <label for="loginKelas">Pilih Kelas</label>
       <select id="loginKelas">
@@ -304,8 +307,8 @@
       <button class="tab-btn active" onclick="switchTab('scan', this)">1. Scan QR</button>
       <button class="tab-btn" onclick="switchTab('manual', this)">2. Klik Manual</button>
       <button class="tab-btn" onclick="switchTab('rekap', this)">3. Log & Antrean</button>
-      <button id="tabBtnSiswa" class="tab-btn admin-only" onclick="switchTab('siswa', this)" style="display:none;">4. Input Siswa</button>
-      <button id="tabBtnCetak" class="tab-btn admin-only" onclick="switchTab('cetak', this)" style="display:none;">5. Cetak Rekap</button>
+      <button id="tabBtnSiswa" class="tab-btn admin-only" onclick="switchTab('siswa', this)" style="display:none;">4. Kelola Siswa</button>
+      <button id="tabBtnCetak" class="tab-btn admin-only" onclick="switchTab('cetak', this)" style="display:none;">5. Cetak & Excel</button>
     </div>
 
     <!-- TAB 1: SCANNER QR -->
@@ -349,10 +352,11 @@
       </div>
     </div>
 
-    <!-- TAB 4: INPUT SISWA (KHUSUS ADMIN) -->
+    <!-- TAB 4: KELOLA SISWA (TAMBAH, EDIT, HAPUS, EXPORT EXCEL) -->
     <div id="tab-siswa" class="section">
       <div class="card">
-        <h3 style="margin:0 0 12px; font-size:15px;">Tambah Data Siswa Baru</h3>
+        <h3 id="studentFormTitle" style="margin:0 0 12px; font-size:15px;">Tambah Data Siswa Baru</h3>
+        <input type="hidden" id="editOldNisn" value="" />
         <div class="form-group">
           <label>NISN</label>
           <input type="text" id="inNisn" placeholder="Contoh: 0123456789" />
@@ -369,22 +373,27 @@
             <option value="9">Kelas 9</option>
           </select>
         </div>
-        <button id="btnAddStudent" class="btn btn-primary btn-block" onclick="submitNewStudent()">Simpan Siswa ke Database</button>
+        <div style="display:flex; gap:8px;">
+          <button id="btnSaveStudent" class="btn btn-primary" style="flex:1; padding:11px;" onclick="saveStudentForm()">Simpan Siswa Baru</button>
+          <button id="btnCancelEdit" class="btn btn-outline" style="display:none; padding:11px;" onclick="resetStudentForm()">Batal</button>
+        </div>
       </div>
 
       <div class="card">
-        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
-          <strong>Daftar Siswa Tersimpan (<span id="adminStudentTotal">0</span>)</strong>
+        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:10px;">
+          <strong>Daftar Siswa (<span id="adminStudentTotal">0</span>)</strong>
+          <button class="btn btn-success btn-sm" onclick="exportStudentsExcel()">Export Excel Siswa</button>
         </div>
-        <div id="adminStudentList" style="max-height:300px; overflow-y:auto;"></div>
+        <input type="text" id="adminSearchSiswa" placeholder="Cari siswa untuk diedit/dihapus..." onkeyup="renderAdminStudentList()" />
+        <div id="adminStudentList" style="max-height:360px; overflow-y:auto;"></div>
       </div>
     </div>
 
-    <!-- TAB 5: CETAK REKAP ABSENSI (KHUSUS ADMIN) -->
+    <!-- TAB 5: CETAK & EXPORT EXCEL REKAP ABSENSI (KHUSUS ADMIN) -->
     <div id="tab-cetak" class="section">
       <div class="card">
         <div class="no-print">
-          <h3 style="margin:0 0 10px; font-size:15px;">Cetak Rekapitulasi Absensi</h3>
+          <h3 style="margin:0 0 10px; font-size:15px;">Rekapitulasi Kehadiran Siswa</h3>
           <div style="display:grid; grid-template-columns: 1fr 1fr; gap:8px;">
             <div>
               <label style="font-size:11px; font-weight:700;">Dari Tanggal</label>
@@ -402,9 +411,10 @@
             <option value="8">Kelas 8</option>
             <option value="9">Kelas 9</option>
           </select>
-          <div style="display:flex; gap:8px; margin-bottom:12px;">
+          <div style="display:flex; flex-wrap:wrap; gap:6px; margin-bottom:12px;">
             <button id="btnLoadRecap" class="btn btn-primary" style="flex:1;" onclick="loadServerRecap()">Tampilkan Rekap</button>
-            <button class="btn btn-success" style="flex:1;" onclick="window.print()">Cetak / Simpan PDF</button>
+            <button class="btn btn-success" style="flex:1;" onclick="exportRecapExcel()">Export Excel</button>
+            <button class="btn btn-outline" style="flex:1;" onclick="window.print()">Cetak / PDF</button>
           </div>
         </div>
 
@@ -416,7 +426,7 @@
         </div>
 
         <div class="table-wrap">
-          <table class="recap-table">
+          <table id="recapHtmlTable" class="recap-table">
             <thead>
               <tr>
                 <th style="width:32px;">No</th>
@@ -473,7 +483,6 @@
     navigator.serviceWorker.register("./sw.js").catch(err => console.warn("SW gagal:", err));
   }
 
-  // Cek sesi login tersimpan (tetap masuk meski dibuka saat offline)
   if (session && session.role) {
     applySessionUI();
   }
@@ -487,8 +496,7 @@
   // ==================== LOGIKA LOGIN & HAK AKSES ====================
   function toggleLoginFields() {
     const role = document.getElementById("loginRole").value;
-    const kelasGroup = document.getElementById("guruKelasGroup");
-    kelasGroup.style.display = (role === "Guru") ? "block" : "none";
+    document.getElementById("guruKelasGroup").style.display = (role === "Guru") ? "block" : "none";
   }
 
   function handleLogin() {
@@ -545,20 +553,12 @@
       ? "Login: Administrator Sekolah"
       : `Login: Guru Piket / Mapel (Kelas ${session.kelas})`;
 
-    // Tampilkan menu Input Siswa & Cetak Rekap hanya untuk Admin
     document.querySelectorAll(".admin-only").forEach(el => {
       el.style.display = isAdmin ? "block" : "none";
     });
 
-    // Atur filter kelas pada tab Klik Manual
-    const filterWrap = document.getElementById("manualClassFilterWrap");
-    if (isAdmin) {
-      filterWrap.style.display = "block";
-    } else {
-      filterWrap.style.display = "none";
-    }
+    document.getElementById("manualClassFilterWrap").style.display = isAdmin ? "block" : "none";
 
-    // Reset ke tab pertama
     const firstTab = document.querySelector(".tab-btn");
     switchTab("scan", firstTab);
 
@@ -684,7 +684,6 @@
       return;
     }
 
-    // Jika Guru login untuk kelas tertentu, peringatkan bila memindai kartu kelas lain
     if (session && session.role === "Guru" && String(matchedStudent.kelas) !== String(session.kelas)) {
       playBeep(250, 200);
       fb.className = "scan-feedback err";
@@ -884,8 +883,40 @@
     renderLogs();
   }
 
-  // ==================== 6. MENU ADMIN: INPUT SISWA ====================
-  async function submitNewStudent() {
+  // ==================== 6. MENU ADMIN: KELOLA SISWA (TAMBAH, EDIT, HAPUS) ====================
+  function startEditStudent(nisn) {
+    const st = students.find(s => s.nisn === nisn);
+    if (!st) return;
+
+    document.getElementById("studentFormTitle").textContent = "Edit Data Siswa";
+    document.getElementById("editOldNisn").value = st.nisn;
+    document.getElementById("inNisn").value = st.nisn;
+    document.getElementById("inNama").value = st.nama;
+    document.getElementById("inKelas").value = String(st.kelas);
+
+    const btnSave = document.getElementById("btnSaveStudent");
+    btnSave.textContent = "Simpan Perubahan";
+    btnSave.className = "btn btn-warning";
+    document.getElementById("btnCancelEdit").style.display = "inline-block";
+
+    document.getElementById("tab-siswa").scrollIntoView({ behavior: "smooth" });
+  }
+
+  function resetStudentForm() {
+    document.getElementById("studentFormTitle").textContent = "Tambah Data Siswa Baru";
+    document.getElementById("editOldNisn").value = "";
+    document.getElementById("inNisn").value = "";
+    document.getElementById("inNama").value = "";
+    document.getElementById("inKelas").value = "7";
+
+    const btnSave = document.getElementById("btnSaveStudent");
+    btnSave.textContent = "Simpan Siswa Baru";
+    btnSave.className = "btn btn-primary";
+    document.getElementById("btnCancelEdit").style.display = "none";
+  }
+
+  async function saveStudentForm() {
+    const oldNisn = document.getElementById("editOldNisn").value.trim();
     const nisn = document.getElementById("inNisn").value.trim();
     const nama = document.getElementById("inNama").value.trim();
     const kelas = document.getElementById("inKelas").value;
@@ -895,73 +926,239 @@
       return;
     }
 
-    if (students.some(s => s.nisn === nisn)) {
+    const isEdit = (oldNisn !== "");
+    if (!isEdit && students.some(s => s.nisn === nisn)) {
       alert("NISN tersebut sudah ada di daftar siswa!");
+      return;
+    }
+    if (isEdit && oldNisn !== nisn && students.some(s => s.nisn === nisn)) {
+      alert("NISN baru tersebut sudah digunakan siswa lain!");
       return;
     }
 
     if (!navigator.onLine) {
-      alert("Menambah siswa baru memerlukan koneksi internet agar tersimpan ke Google Sheets.");
+      alert("Menambah atau mengedit siswa memerlukan koneksi internet agar tersimpan ke Google Sheets.");
       return;
     }
 
-    const btn = document.getElementById("btnAddStudent");
+    const btn = document.getElementById("btnSaveStudent");
     btn.disabled = true;
     btn.textContent = "Menyimpan...";
+
+    try {
+      const payload = isEdit
+        ? { action: "updateStudent", oldNisn: oldNisn, nisn: nisn, nama: nama, kelas: kelas }
+        : { action: "addStudent", nisn: nisn, nama: nama, kelas: kelas };
+
+      const res = await fetch(GAS_URL, {
+        method: "POST",
+        redirect: "follow",
+        headers: { "Content-Type": "text/plain;charset=utf-8" },
+        body: JSON.stringify(payload)
+      });
+      const result = await res.json();
+
+      if (result.status === "success") {
+        if (isEdit) {
+          students = students.map(s => s.nisn === oldNisn ? { nisn: nisn, nama: nama, kelas: kelas } : s);
+        } else {
+          students.push({ nisn: nisn, nama: nama, kelas: kelas });
+        }
+        localStorage.setItem(LS_STUDENTS, JSON.stringify(students));
+        resetStudentForm();
+        populateClassFilter();
+        refreshCounters();
+        renderAdminStudentList();
+        alert(isEdit ? "Data siswa berhasil diperbarui!" : "Siswa baru berhasil ditambahkan!");
+      } else {
+        alert("Gagal menyimpan: " + result.message);
+      }
+    } catch (err) {
+      alert("Gagal terhubung ke server Google Sheets.");
+    } finally {
+      btn.disabled = false;
+      btn.textContent = document.getElementById("editOldNisn").value ? "Simpan Perubahan" : "Simpan Siswa Baru";
+    }
+  }
+
+  async function deleteStudent(nisn, nama) {
+    if (!confirm(`Hapus siswa "${nama}" (NISN: ${nisn}) dari database?`)) return;
+
+    if (!navigator.onLine) {
+      alert("Menghapus siswa memerlukan koneksi internet agar terhapus di Google Sheets.");
+      return;
+    }
 
     try {
       const res = await fetch(GAS_URL, {
         method: "POST",
         redirect: "follow",
         headers: { "Content-Type": "text/plain;charset=utf-8" },
-        body: JSON.stringify({
-          action: "addStudent",
-          nisn: nisn,
-          nama: nama,
-          kelas: kelas
-        })
+        body: JSON.stringify({ action: "deleteStudent", nisn: nisn })
       });
       const result = await res.json();
 
       if (result.status === "success") {
-        students.push({ nisn: nisn, nama: nama, kelas: kelas });
+        students = students.filter(s => s.nisn !== nisn);
         localStorage.setItem(LS_STUDENTS, JSON.stringify(students));
-        document.getElementById("inNisn").value = "";
-        document.getElementById("inNama").value = "";
+        if (document.getElementById("editOldNisn").value === nisn) {
+          resetStudentForm();
+        }
         populateClassFilter();
         refreshCounters();
         renderAdminStudentList();
-        alert("Siswa berhasil ditambahkan ke database!");
+        alert("Data siswa berhasil dihapus.");
       } else {
-        alert("Gagal menambah siswa: " + result.message);
+        alert("Gagal menghapus: " + result.message);
       }
     } catch (err) {
       alert("Gagal terhubung ke server Google Sheets.");
-    } finally {
-      btn.disabled = false;
-      btn.textContent = "Simpan Siswa ke Database";
     }
   }
 
   function renderAdminStudentList() {
     document.getElementById("adminStudentTotal").textContent = students.length;
     const container = document.getElementById("adminStudentList");
-    if (students.length === 0) {
-      container.innerHTML = `<p style="color:#64748b; font-size:13px; text-align:center;">Belum ada data siswa.</p>`;
+    const keyword = (document.getElementById("adminSearchSiswa")?.value || "").toLowerCase();
+
+    const filtered = students
+      .filter(s => s.nama.toLowerCase().includes(keyword) || s.nisn.includes(keyword))
+      .sort((a, b) => String(a.kelas).localeCompare(String(b.kelas)) || a.nama.localeCompare(b.nama));
+
+    if (filtered.length === 0) {
+      container.innerHTML = `<p style="color:#64748b; font-size:13px; text-align:center;">Tidak ada data siswa yang cocok.</p>`;
       return;
     }
-    const sorted = [...students].sort((a, b) => String(a.kelas).localeCompare(String(b.kelas)) || a.nama.localeCompare(b.nama));
-    container.innerHTML = sorted.map((s, idx) => `
+
+    container.innerHTML = filtered.map((s, idx) => `
       <div class="log-item">
-        <div>
+        <div style="flex:1;">
           <strong>${idx + 1}. ${s.nama}</strong><br>
           <span style="color:#64748b; font-size:11px;">NISN: ${s.nisn} • Kelas ${s.kelas}</span>
+        </div>
+        <div style="display:flex; gap:4px;">
+          <button class="btn btn-warning btn-sm" onclick="startEditStudent('${s.nisn}')">Edit</button>
+          <button class="btn btn-danger btn-sm" onclick="deleteStudent('${s.nisn}', '${s.nama.replace(/'/g, "\\'")}')">Hapus</button>
         </div>
       </div>
     `).join("");
   }
 
-  // ==================== 7. MENU ADMIN: CETAK REKAP ABSENSI ====================
+  // ==================== 7. EXPORT EXCEL (.XLS) ====================
+  function downloadExcelFile(htmlTableContent, filename) {
+    const template = `
+      <html xmlns:o="urn:schemas-microsoft-com:office:office"
+            xmlns:x="urn:schemas-microsoft-com:office:excel"
+            xmlns="http://www.w3.org/TR/REC-html40">
+      <head>
+        <meta charset="UTF-8">
+        <style>
+          table { border-collapse: collapse; width: 100%; font-family: Arial, sans-serif; font-size: 11pt; }
+          th, td { border: 1px solid #000000; padding: 6px; }
+          th { background-color: #dbeafe; font-weight: bold; text-align: center; }
+          .num-str { mso-number-format:"\\@"; }
+        </style>
+      </head>
+      <body>${htmlTableContent}</body>
+      </html>`;
+
+    const blob = new Blob(["\ufeff", template], { type: "application/vnd.ms-excel;charset=utf-8" });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = filename;
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    URL.revokeObjectURL(url);
+  }
+
+  function exportStudentsExcel() {
+    if (students.length === 0) {
+      alert("Belum ada data siswa untuk diexport.");
+      return;
+    }
+
+    const sorted = [...students].sort((a, b) => String(a.kelas).localeCompare(String(b.kelas)) || a.nama.localeCompare(b.nama));
+    let rowsHtml = sorted.map((s, idx) => `
+      <tr>
+        <td style="text-align:center;">${idx + 1}</td>
+        <td class="num-str" style="text-align:center;">${s.nisn}</td>
+        <td>${s.nama}</td>
+        <td style="text-align:center;">Kelas ${s.kelas}</td>
+      </tr>
+    `).join("");
+
+    const tableHtml = `
+      <h3 style="text-align:center;">DAFTAR SISWA SMP PANGERAN DIPONEGORO</h3>
+      <table>
+        <thead>
+          <tr>
+            <th>No</th>
+            <th>NISN</th>
+            <th>Nama Lengkap</th>
+            <th>Kelas</th>
+          </tr>
+        </thead>
+        <tbody>${rowsHtml}</tbody>
+      </table>`;
+
+    downloadExcelFile(tableHtml, `Data_Siswa_SPANDIGO_${getTodayDate()}.xls`);
+  }
+
+  function exportRecapExcel() {
+    const tbody = document.getElementById("recapTableBody");
+    if (!tbody || tbody.rows.length === 0 || tbody.rows[0].cells.length < 9) {
+      alert("Klik 'Tampilkan Rekap' terlebih dahulu sebelum export ke Excel.");
+      return;
+    }
+
+    const startDate = document.getElementById("recapStartDate").value;
+    const endDate = document.getElementById("recapEndDate").value;
+    const targetKelas = document.getElementById("recapKelas").value;
+
+    let bodyRows = "";
+    for (let i = 0; i < tbody.rows.length; i++) {
+      const cells = tbody.rows[i].cells;
+      bodyRows += `
+        <tr>
+          <td style="text-align:center;">${cells[0].innerText}</td>
+          <td class="num-str" style="text-align:center;">${cells[1].innerText}</td>
+          <td>${cells[2].innerText}</td>
+          <td style="text-align:center;">${cells[3].innerText}</td>
+          <td style="text-align:center;">${cells[4].innerText}</td>
+          <td style="text-align:center;">${cells[5].innerText}</td>
+          <td style="text-align:center;">${cells[6].innerText}</td>
+          <td style="text-align:center;">${cells[7].innerText}</td>
+          <td style="text-align:center;">${cells[8].innerText}</td>
+        </tr>`;
+    }
+
+    const tableHtml = `
+      <h3 style="text-align:center; margin-bottom:2px;">SMP PANGERAN DIPONEGORO KARANGGAYAM</h3>
+      <p style="text-align:center; margin-top:0;">Rekapitulasi Kehadiran Siswa (${targetKelas === "ALL" ? "Semua Kelas" : "Kelas " + targetKelas}) • Periode: ${startDate} s.d. ${endDate}</p>
+      <table>
+        <thead>
+          <tr>
+            <th>No</th>
+            <th>NISN</th>
+            <th>Nama Siswa</th>
+            <th>Kelas</th>
+            <th>Hadir (H)</th>
+            <th>Sakit (S)</th>
+            <th>Izin (I)</th>
+            <th>Alpa (A)</th>
+            <th>% Hadir</th>
+          </tr>
+        </thead>
+        <tbody>${bodyRows}</tbody>
+      </table>`;
+
+    const labelKelas = targetKelas === "ALL" ? "Semua_Kelas" : `Kelas_${targetKelas}`;
+    downloadExcelFile(tableHtml, `Rekap_Absensi_${labelKelas}_${startDate}_sd_${endDate}.xls`);
+  }
+
+  // ==================== 8. MENU ADMIN: CETAK REKAP ABSENSI ====================
   async function loadServerRecap() {
     const startDate = document.getElementById("recapStartDate").value;
     const endDate = document.getElementById("recapEndDate").value;
@@ -977,7 +1174,6 @@
         const res = await fetch(`${GAS_URL}?action=getRecap`, { redirect: "follow" });
         const data = await res.json();
         if (data.status === "success" && Array.isArray(data.records)) {
-          // Gabungkan data server dengan antrean lokal yang belum terkirim
           const serverMap = new Map(data.records.map(r => [r.id, r]));
           logs.filter(l => !l.synced).forEach(l => serverMap.set(l.id, l));
           sourceRecords = Array.from(serverMap.values());
