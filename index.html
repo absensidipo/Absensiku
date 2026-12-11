@@ -21,29 +21,63 @@
     }
     * { box-sizing: border-box; font-family: system-ui, -apple-system, sans-serif; }
     body { margin: 0; background: var(--bg); color: var(--text); padding-bottom: 80px; }
-    
+
+    /* HALAMAN LOGIN */
+    .login-wrapper {
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      background: linear-gradient(135deg, #1e3a8a 0%, #1d4ed8 100%);
+    }
+    .login-card {
+      background: #fff;
+      width: 100%;
+      max-width: 400px;
+      border-radius: 16px;
+      padding: 24px 20px;
+      box-shadow: 0 10px 25px rgba(0,0,0,0.2);
+    }
+    .login-header { text-align: center; margin-bottom: 20px; }
+    .login-header h2 { margin: 0; font-size: 18px; color: var(--primary-dark); }
+    .login-header p { margin: 4px 0 0; font-size: 12px; color: var(--muted); }
+    .form-group { margin-bottom: 14px; }
+    .form-group label { display: block; font-size: 12px; font-weight: 700; margin-bottom: 6px; color: #334155; }
+
+    /* HEADER APLIKASI */
     header {
       background: var(--primary);
       color: #fff;
-      padding: 14px 16px;
+      padding: 12px 16px;
       position: sticky;
       top: 0;
       z-index: 20;
       box-shadow: 0 2px 6px rgba(0,0,0,0.15);
     }
-    .header-top { display: flex; justify-content: space-between; align-items: center; }
-    .header-title { font-size: 16px; font-weight: 700; margin: 0; }
-    .header-sub { font-size: 12px; opacity: 0.9; margin-top: 2px; }
-    
+    .header-top { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+    .header-title { font-size: 15px; font-weight: 700; margin: 0; }
+    .header-sub { font-size: 11px; opacity: 0.9; margin-top: 2px; }
+
     .net-badge {
-      font-size: 11px;
+      font-size: 10px;
       font-weight: 700;
-      padding: 4px 10px;
+      padding: 4px 8px;
       border-radius: 999px;
       background: #dcfce7;
       color: #166534;
     }
     .net-badge.offline { background: #fee2e2; color: #991b1b; }
+    .btn-logout {
+      background: rgba(255,255,255,0.2);
+      color: #fff;
+      border: 1px solid rgba(255,255,255,0.4);
+      border-radius: 6px;
+      padding: 4px 8px;
+      font-size: 11px;
+      font-weight: 600;
+      cursor: pointer;
+    }
 
     .sync-bar {
       background: #fff;
@@ -52,22 +86,23 @@
       justify-content: space-between;
       align-items: center;
       border-bottom: 1px solid #e2e8f0;
-      font-size: 13px;
+      font-size: 12px;
     }
     .btn {
       border: none;
       border-radius: 8px;
-      padding: 8px 14px;
+      padding: 9px 14px;
       font-size: 13px;
       font-weight: 600;
       cursor: pointer;
     }
+    .btn-block { width: 100%; padding: 11px; font-size: 14px; }
     .btn-primary { background: var(--primary); color: #fff; }
     .btn-success { background: var(--success); color: #fff; }
     .btn-outline { background: #e2e8f0; color: var(--text); }
     .btn:disabled { opacity: 0.5; cursor: not-allowed; }
 
-    .container { max-width: 600px; margin: 14px auto; padding: 0 12px; }
+    .container { max-width: 720px; margin: 14px auto; padding: 0 12px; }
     .card {
       background: var(--card);
       border-radius: 12px;
@@ -77,18 +112,19 @@
     }
 
     .tabs {
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
+      display: flex;
+      flex-wrap: wrap;
       gap: 6px;
       margin-bottom: 14px;
     }
     .tab-btn {
-      padding: 10px 6px;
+      flex: 1 1 30%;
+      padding: 9px 6px;
       border: none;
       border-radius: 10px;
       background: #e2e8f0;
       font-weight: 700;
-      font-size: 13px;
+      font-size: 12px;
       color: var(--muted);
       cursor: pointer;
     }
@@ -109,13 +145,14 @@
     .scan-feedback.ok { display: block; background: #dcfce7; color: #166534; border: 1px solid #86efac; }
     .scan-feedback.err { display: block; background: #fee2e2; color: #991b1b; border: 1px solid #fca5a5; }
 
-    select, input[type="text"], input[type="date"] {
+    select, input[type="text"], input[type="password"], input[type="date"] {
       width: 100%;
       padding: 10px;
       border: 1px solid #cbd5e1;
       border-radius: 8px;
       font-size: 14px;
       margin-bottom: 10px;
+      background: #fff;
     }
 
     .student-row {
@@ -162,86 +199,271 @@
     }
     .badge-pending { background: #fef3c7; color: #92400e; }
     .badge-synced { background: #dcfce7; color: #166534; }
+
+    /* TABEL CETAK REKAP ADMIN */
+    .table-wrap { overflow-x: auto; margin-top: 10px; }
+    table.recap-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 12px;
+    }
+    table.recap-table th, table.recap-table td {
+      border: 1px solid #94a3b8;
+      padding: 6px 8px;
+      text-align: center;
+    }
+    table.recap-table th { background: #e2e8f0; font-weight: 700; }
+    table.recap-table td.text-left { text-align: left; }
+
+    .print-kop { display: none; text-align: center; margin-bottom: 14px; border-bottom: 2px solid #000; padding-bottom: 8px; }
+    .print-kop h3 { margin: 0; font-size: 16px; text-transform: uppercase; }
+    .print-kop p { margin: 2px 0 0; font-size: 12px; }
+    .print-ttd { display: none; margin-top: 24px; justify-content: flex-end; font-size: 12px; }
+
+    /* MODE CETAK KERTAS A4 */
+    @media print {
+      @page { size: A4 portrait; margin: 12mm; }
+      body { background: #fff; padding: 0; }
+      header, .sync-bar, .tabs, .no-print, #tab-scan, #tab-manual, #tab-rekap, #tab-siswa {
+        display: none !important;
+      }
+      .container { max-width: 100%; margin: 0; padding: 0; }
+      .card { box-shadow: none; padding: 0; margin: 0; }
+      #tab-cetak { display: block !important; }
+      .print-kop { display: block; }
+      .print-ttd { display: flex; }
+      table.recap-table th, table.recap-table td { border: 1px solid #000; color: #000; }
+    }
   </style>
 </head>
 <body>
 
-<header>
-  <div class="header-top">
-    <div>
-      <h1 class="header-title">ABSENSI SISWA SPANDIGO</h1>
-      <div class="header-sub">Mode Offline-First (QR & Manual)</div>
+<!-- ==================== HALAMAN LOGIN ==================== -->
+<div id="loginView" class="login-wrapper">
+  <div class="login-card">
+    <div class="login-header">
+      <h2>ABSENSI SISWA SPANDIGO</h2>
+      <p>SMP Pangeran Diponegoro Karanggayam</p>
     </div>
-    <span id="netStatus" class="net-badge">ONLINE</span>
-  </div>
-</header>
 
-<div class="sync-bar">
-  <div>
-    <div>Siswa tersimpan: <strong id="studentCount">0</strong></div>
-    <div>Antrean offline: <strong id="pendingCount">0</strong></div>
-  </div>
-  <div style="display:flex; gap:6px;">
-    <button class="btn btn-outline" onclick="downloadStudents()">Update Siswa</button>
-    <button id="btnSync" class="btn btn-success" onclick="syncNow()">Kirim Data</button>
+    <div class="form-group">
+      <label for="loginRole">Masuk Sebagai</label>
+      <select id="loginRole" onchange="toggleLoginFields()">
+        <option value="Admin">Admin</option>
+        <option value="Guru">Guru</option>
+      </select>
+    </div>
+
+    <div class="form-group">
+      <label for="loginPassword">Kata Sandi</label>
+      <input type="password" id="loginPassword" placeholder="Masukkan kata sandi..." onkeypress="if(event.key==='Enter') handleLogin()" />
+    </div>
+
+    <!-- Dropdown Kelas (Hanya muncul jika memilih Guru) -->
+    <div id="guruKelasGroup" class="form-group" style="display:none;">
+      <label for="loginKelas">Pilih Kelas</label>
+      <select id="loginKelas">
+        <option value="7">Kelas 7</option>
+        <option value="8">Kelas 8</option>
+        <option value="9">Kelas 9</option>
+      </select>
+    </div>
+
+    <button class="btn btn-primary btn-block" onclick="handleLogin()">Masuk</button>
   </div>
 </div>
 
-<div class="container">
-  <div class="tabs">
-    <button class="tab-btn active" onclick="switchTab('scan', this)">1. Scan QR</button>
-    <button class="tab-btn" onclick="switchTab('manual', this)">2. Klik Manual</button>
-    <button class="tab-btn" onclick="switchTab('rekap', this)">3. Log & Antrean</button>
-  </div>
-
-  <!-- TAB 1: SCANNER -->
-  <div id="tab-scan" class="section active">
-    <div class="card">
-      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
-        <strong>Arahkan Kamera ke QR Kartu Pelajar</strong>
-        <button id="btnCamToggle" class="btn btn-primary" onclick="toggleCamera()">Mulai Kamera</button>
+<!-- ==================== HALAMAN UTAMA APLIKASI ==================== -->
+<div id="appView" style="display:none;">
+  <header>
+    <div class="header-top">
+      <div>
+        <h1 class="header-title">ABSENSI SISWA SPANDIGO</h1>
+        <div class="header-sub" id="roleSubtitle">Mode Offline-First</div>
       </div>
-      <div id="reader"></div>
-      <div id="scanFeedback" class="scan-feedback"></div>
+      <div style="display:flex; align-items:center; gap:6px;">
+        <span id="netStatus" class="net-badge">ONLINE</span>
+        <button class="btn-logout" onclick="handleLogout()">Keluar</button>
+      </div>
+    </div>
+  </header>
+
+  <div class="sync-bar">
+    <div>
+      <div>Siswa tersimpan: <strong id="studentCount">0</strong></div>
+      <div>Antrean offline: <strong id="pendingCount">0</strong></div>
+    </div>
+    <div style="display:flex; gap:6px;">
+      <button class="btn btn-outline" onclick="downloadStudents()">Update Siswa</button>
+      <button id="btnSync" class="btn btn-success" onclick="syncNow()">Kirim Data</button>
     </div>
   </div>
 
-  <!-- TAB 2: MANUAL -->
-  <div id="tab-manual" class="section">
-    <div class="card">
-      <label style="font-size:12px; font-weight:700;">Tanggal Absensi</label>
-      <input type="date" id="manualDate" onchange="renderManualList()" />
-
-      <label style="font-size:12px; font-weight:700;">Filter Kelas</label>
-      <select id="filterKelas" onchange="renderManualList()">
-        <option value="ALL">-- Semua Kelas --</option>
-      </select>
-
-      <input type="text" id="searchSiswa" placeholder="Cari nama atau NISN..." onkeyup="renderManualList()" />
-      <div id="manualList"></div>
+  <div class="container">
+    <div class="tabs">
+      <button class="tab-btn active" onclick="switchTab('scan', this)">1. Scan QR</button>
+      <button class="tab-btn" onclick="switchTab('manual', this)">2. Klik Manual</button>
+      <button class="tab-btn" onclick="switchTab('rekap', this)">3. Log & Antrean</button>
+      <button id="tabBtnSiswa" class="tab-btn admin-only" onclick="switchTab('siswa', this)" style="display:none;">4. Input Siswa</button>
+      <button id="tabBtnCetak" class="tab-btn admin-only" onclick="switchTab('cetak', this)" style="display:none;">5. Cetak Rekap</button>
     </div>
-  </div>
 
-  <!-- TAB 3: REKAP & ANTREAN -->
-  <div id="tab-rekap" class="section">
-    <div class="card">
-      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
-        <strong>Riwayat Absensi di HP Ini</strong>
-        <button class="btn btn-outline" style="color:#dc2626;" onclick="clearSyncedLogs()">Bersihkan Terkirim</button>
+    <!-- TAB 1: SCANNER QR -->
+    <div id="tab-scan" class="section active">
+      <div class="card">
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
+          <strong>Arahkan Kamera ke QR Kartu Pelajar</strong>
+          <button id="btnCamToggle" class="btn btn-primary" onclick="toggleCamera()">Mulai Kamera</button>
+        </div>
+        <div id="reader"></div>
+        <div id="scanFeedback" class="scan-feedback"></div>
       </div>
-      <div id="logList"></div>
+    </div>
+
+    <!-- TAB 2: KLIK MANUAL -->
+    <div id="tab-manual" class="section">
+      <div class="card">
+        <label style="font-size:12px; font-weight:700;">Tanggal Absensi</label>
+        <input type="date" id="manualDate" onchange="renderManualList()" />
+
+        <div id="manualClassFilterWrap">
+          <label style="font-size:12px; font-weight:700;">Filter Kelas</label>
+          <select id="filterKelas" onchange="renderManualList()">
+            <option value="ALL">-- Semua Kelas --</option>
+          </select>
+        </div>
+
+        <input type="text" id="searchSiswa" placeholder="Cari nama atau NISN..." onkeyup="renderManualList()" />
+        <div id="manualList"></div>
+      </div>
+    </div>
+
+    <!-- TAB 3: RIWAYAT & ANTREAN -->
+    <div id="tab-rekap" class="section">
+      <div class="card">
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
+          <strong>Riwayat Absensi di HP Ini</strong>
+          <button class="btn btn-outline" style="color:#dc2626;" onclick="clearSyncedLogs()">Bersihkan Terkirim</button>
+        </div>
+        <div id="logList"></div>
+      </div>
+    </div>
+
+    <!-- TAB 4: INPUT SISWA (KHUSUS ADMIN) -->
+    <div id="tab-siswa" class="section">
+      <div class="card">
+        <h3 style="margin:0 0 12px; font-size:15px;">Tambah Data Siswa Baru</h3>
+        <div class="form-group">
+          <label>NISN</label>
+          <input type="text" id="inNisn" placeholder="Contoh: 0123456789" />
+        </div>
+        <div class="form-group">
+          <label>Nama Lengkap Siswa</label>
+          <input type="text" id="inNama" placeholder="Nama lengkap sesuai absen..." />
+        </div>
+        <div class="form-group">
+          <label>Kelas</label>
+          <select id="inKelas">
+            <option value="7">Kelas 7</option>
+            <option value="8">Kelas 8</option>
+            <option value="9">Kelas 9</option>
+          </select>
+        </div>
+        <button id="btnAddStudent" class="btn btn-primary btn-block" onclick="submitNewStudent()">Simpan Siswa ke Database</button>
+      </div>
+
+      <div class="card">
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
+          <strong>Daftar Siswa Tersimpan (<span id="adminStudentTotal">0</span>)</strong>
+        </div>
+        <div id="adminStudentList" style="max-height:300px; overflow-y:auto;"></div>
+      </div>
+    </div>
+
+    <!-- TAB 5: CETAK REKAP ABSENSI (KHUSUS ADMIN) -->
+    <div id="tab-cetak" class="section">
+      <div class="card">
+        <div class="no-print">
+          <h3 style="margin:0 0 10px; font-size:15px;">Cetak Rekapitulasi Absensi</h3>
+          <div style="display:grid; grid-template-columns: 1fr 1fr; gap:8px;">
+            <div>
+              <label style="font-size:11px; font-weight:700;">Dari Tanggal</label>
+              <input type="date" id="recapStartDate" />
+            </div>
+            <div>
+              <label style="font-size:11px; font-weight:700;">Sampai Tanggal</label>
+              <input type="date" id="recapEndDate" />
+            </div>
+          </div>
+          <label style="font-size:11px; font-weight:700;">Pilih Kelas</label>
+          <select id="recapKelas">
+            <option value="ALL">Semua Kelas (7, 8, 9)</option>
+            <option value="7">Kelas 7</option>
+            <option value="8">Kelas 8</option>
+            <option value="9">Kelas 9</option>
+          </select>
+          <div style="display:flex; gap:8px; margin-bottom:12px;">
+            <button id="btnLoadRecap" class="btn btn-primary" style="flex:1;" onclick="loadServerRecap()">Tampilkan Rekap</button>
+            <button class="btn btn-success" style="flex:1;" onclick="window.print()">Cetak / Simpan PDF</button>
+          </div>
+        </div>
+
+        <!-- KOP SURAT SAAT DICETAK -->
+        <div class="print-kop">
+          <h3>YAYASAN NURUL HUDA<br>SMP PANGERAN DIPONEGORO</h3>
+          <p>Jl. Kebumen - Banjarnegara KM 25, Desa Giritirto, Kec. Karanggayam, Kab. Kebumen</p>
+          <p id="printPeriodLabel" style="font-weight:700; margin-top:6px;">REKAPITULASI KEHADIRAN SISWA</p>
+        </div>
+
+        <div class="table-wrap">
+          <table class="recap-table">
+            <thead>
+              <tr>
+                <th style="width:32px;">No</th>
+                <th style="width:95px;">NISN</th>
+                <th>Nama Siswa</th>
+                <th style="width:55px;">Kelas</th>
+                <th style="width:40px;">H</th>
+                <th style="width:40px;">S</th>
+                <th style="width:40px;">I</th>
+                <th style="width:40px;">A</th>
+                <th style="width:65px;">% Hadir</th>
+              </tr>
+            </thead>
+            <tbody id="recapTableBody">
+              <tr><td colspan="9" style="color:#64748b;">Klik "Tampilkan Rekap" untuk memuat data.</td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div class="print-ttd">
+          <div style="text-align:center; width:220px;">
+            <p id="printDateSign">Karanggayam, .......................</p>
+            <p style="margin-bottom:55px;">Kepala Sekolah / Petugas Absensi,</p>
+            <p style="font-weight:700; text-decoration:underline;">( ........................................ )</p>
+          </div>
+        </div>
+      </div>
     </div>
   </div>
 </div>
 
 <script>
+  // TEMPEL URL WEB APP APPS SCRIPT ANDA DI SINI
   const GAS_URL = "https://script.google.com/macros/s/AKfycbxhFRUdSyKG6kTsYXr3ZZiVtjeVEtpQuXUyION9gv3aqMJhy0JLRPtJZz8k1PD5_Ii3/exec";
 
+  // KONFIGURASI SANDI LOGIN
+  const PASS_ADMIN = "admin123";
+  const PASS_GURU  = "guru123";
+
   const LS_STUDENTS = "spandigo_students_v1";
-  const LS_LOGS = "spandigo_attendance_logs_v1";
+  const LS_LOGS     = "spandigo_attendance_logs_v1";
+  const LS_SESSION  = "spandigo_session_v1";
 
   let students = JSON.parse(localStorage.getItem(LS_STUDENTS) || "[]");
-  let logs = JSON.parse(localStorage.getItem(LS_LOGS) || "[]");
+  let logs     = JSON.parse(localStorage.getItem(LS_LOGS) || "[]");
+  let session  = JSON.parse(localStorage.getItem(LS_SESSION) || "null");
+
   let html5QrCode = null;
   let isScanning = false;
   let lastScannedCode = "";
@@ -251,30 +473,115 @@
     navigator.serviceWorker.register("./sw.js").catch(err => console.warn("SW gagal:", err));
   }
 
-  document.getElementById("manualDate").value = getTodayDate();
-  updateNetworkUI();
-  populateClassFilter();
-  refreshCounters();
-  renderManualList();
-  renderLogs();
-
-  if (students.length === 0 && navigator.onLine) {
-    downloadStudents();
+  // Cek sesi login tersimpan (tetap masuk meski dibuka saat offline)
+  if (session && session.role) {
+    applySessionUI();
   }
 
   window.addEventListener("online", () => {
     updateNetworkUI();
-    syncNow();
+    if (session) syncNow(true);
   });
   window.addEventListener("offline", updateNetworkUI);
 
+  // ==================== LOGIKA LOGIN & HAK AKSES ====================
+  function toggleLoginFields() {
+    const role = document.getElementById("loginRole").value;
+    const kelasGroup = document.getElementById("guruKelasGroup");
+    kelasGroup.style.display = (role === "Guru") ? "block" : "none";
+  }
+
+  function handleLogin() {
+    const role = document.getElementById("loginRole").value;
+    const pass = document.getElementById("loginPassword").value.trim();
+    const kelas = document.getElementById("loginKelas").value;
+
+    if (!pass) {
+      alert("Silakan masukkan kata sandi terlebih dahulu.");
+      return;
+    }
+
+    if (role === "Admin") {
+      if (pass !== PASS_ADMIN) {
+        alert("Kata sandi Admin salah!");
+        return;
+      }
+      session = { role: "Admin", kelas: "ALL" };
+    } else {
+      if (pass !== PASS_GURU) {
+        alert("Kata sandi Guru salah!");
+        return;
+      }
+      session = { role: "Guru", kelas: kelas };
+    }
+
+    localStorage.setItem(LS_SESSION, JSON.stringify(session));
+    document.getElementById("loginPassword").value = "";
+    applySessionUI();
+  }
+
+  function handleLogout() {
+    if (isScanning && html5QrCode) {
+      html5QrCode.stop().catch(() => {});
+      isScanning = false;
+    }
+    session = null;
+    localStorage.removeItem(LS_SESSION);
+    document.getElementById("appView").style.display = "none";
+    document.getElementById("loginView").style.display = "flex";
+  }
+
+  function applySessionUI() {
+    document.getElementById("loginView").style.display = "none";
+    document.getElementById("appView").style.display = "block";
+
+    const today = getTodayDate();
+    document.getElementById("manualDate").value = today;
+    document.getElementById("recapStartDate").value = today;
+    document.getElementById("recapEndDate").value = today;
+
+    const isAdmin = (session.role === "Admin");
+    document.getElementById("roleSubtitle").textContent = isAdmin
+      ? "Login: Administrator Sekolah"
+      : `Login: Guru Piket / Mapel (Kelas ${session.kelas})`;
+
+    // Tampilkan menu Input Siswa & Cetak Rekap hanya untuk Admin
+    document.querySelectorAll(".admin-only").forEach(el => {
+      el.style.display = isAdmin ? "block" : "none";
+    });
+
+    // Atur filter kelas pada tab Klik Manual
+    const filterWrap = document.getElementById("manualClassFilterWrap");
+    if (isAdmin) {
+      filterWrap.style.display = "block";
+    } else {
+      filterWrap.style.display = "none";
+    }
+
+    // Reset ke tab pertama
+    const firstTab = document.querySelector(".tab-btn");
+    switchTab("scan", firstTab);
+
+    updateNetworkUI();
+    populateClassFilter();
+    refreshCounters();
+    renderManualList();
+    renderLogs();
+    if (isAdmin) renderAdminStudentList();
+
+    if (students.length === 0 && navigator.onLine) {
+      downloadStudents();
+    }
+  }
+
   function updateNetworkUI() {
     const badge = document.getElementById("netStatus");
+    if (!badge) return;
     if (navigator.onLine) {
       badge.textContent = "ONLINE";
       badge.classList.remove("offline");
     } else {
-      badge.textContent = "OFFLINE (LOKAL)";
+      badge.textContent = "OFFLINE";
       badge.classList.add("offline");
     }
   }
@@ -293,15 +600,17 @@
     document.querySelectorAll(".section").forEach(el => el.classList.remove("active"));
     document.querySelectorAll(".tab-btn").forEach(el => el.classList.remove("active"));
     document.getElementById("tab-" + tabName).classList.add("active");
-    btn.classList.add("active");
+    if (btn) btn.classList.add("active");
 
     if (tabName === "manual") renderManualList();
     if (tabName === "rekap") renderLogs();
+    if (tabName === "siswa") renderAdminStudentList();
   }
 
+  // ==================== 1. UNDUH DATA SISWA ====================
   async function downloadStudents() {
     if (!navigator.onLine) {
-      alert("HP sedang offline. Data siswa akan menggunakan cache terakhir di HP.");
+      alert("HP sedang offline. Data siswa menggunakan memori lokal HP.");
       return;
     }
     try {
@@ -313,7 +622,8 @@
         populateClassFilter();
         refreshCounters();
         renderManualList();
-        alert(`Berhasil memuat ${students.length} data siswa ke memori offline HP.`);
+        if (session && session.role === "Admin") renderAdminStudentList();
+        alert(`Berhasil memuat ${students.length} data siswa ke memori offline.`);
       } else {
         alert("Gagal memuat siswa: " + (data.message || "Format salah"));
       }
@@ -324,13 +634,14 @@
 
   function populateClassFilter() {
     const select = document.getElementById("filterKelas");
-    const classes = [...new Set(students.map(s => s.kelas))].sort();
+    const classes = [...new Set(students.map(s => String(s.kelas)))].sort();
     select.innerHTML = `<option value="ALL">-- Semua Kelas (${students.length} Siswa) --</option>`;
     classes.forEach(kls => {
       select.innerHTML += `<option value="${kls}">Kelas ${kls}</option>`;
     });
   }
 
+  // ==================== 2. SCANNER QR ====================
   async function toggleCamera() {
     const btn = document.getElementById("btnCamToggle");
     if (isScanning && html5QrCode) {
@@ -373,7 +684,16 @@
       return;
     }
 
-    recordAttendance(matchedStudent, "Hadir", "Scan QR", getTodayDate());
+    // Jika Guru login untuk kelas tertentu, peringatkan bila memindai kartu kelas lain
+    if (session && session.role === "Guru" && String(matchedStudent.kelas) !== String(session.kelas)) {
+      playBeep(250, 200);
+      fb.className = "scan-feedback err";
+      fb.textContent = `${matchedStudent.nama} adalah siswa Kelas ${matchedStudent.kelas} (Anda login Kelas ${session.kelas})`;
+      return;
+    }
+
+    const metodeLabel = session.role === "Admin" ? "Scan QR (Admin)" : `Scan QR (Guru Kls ${session.kelas})`;
+    recordAttendance(matchedStudent, "Hadir", metodeLabel, getTodayDate());
     playBeep(880, 150);
     fb.className = "scan-feedback ok";
     fb.innerHTML = `TERCATAT HADIR<br>${matchedStudent.nama} (Kelas ${matchedStudent.kelas})`;
@@ -391,6 +711,7 @@
     } catch (e) {}
   }
 
+  // ==================== 3. SIMPAN ABSENSI LOKAL ====================
   function recordAttendance(student, status, metode, tanggal) {
     const idUnik = `${tanggal}_${student.nisn}`;
     const jam = getCurrentTime();
@@ -402,7 +723,7 @@
       jam: jam,
       nisn: student.nisn,
       nama: student.nama,
-      kelas: student.kelas,
+      kelas: String(student.kelas),
       status: status,
       metode: metode,
       synced: false
@@ -424,20 +745,24 @@
     }
   }
 
+  // ==================== 4. ABSEN MANUAL ====================
   function renderManualList() {
     const container = document.getElementById("manualList");
-    const kls = document.getElementById("filterKelas").value;
+    const activeKelas = (session && session.role === "Guru")
+      ? String(session.kelas)
+      : document.getElementById("filterKelas").value;
+
     const keyword = document.getElementById("searchSiswa").value.toLowerCase();
     const selectedDate = document.getElementById("manualDate").value;
 
     const filtered = students.filter(s => {
-      const matchClass = (kls === "ALL" || s.kelas === kls);
+      const matchClass = (activeKelas === "ALL" || String(s.kelas) === activeKelas);
       const matchSearch = s.nama.toLowerCase().includes(keyword) || s.nisn.includes(keyword);
       return matchClass && matchSearch;
     });
 
     if (filtered.length === 0) {
-      container.innerHTML = `<p style="color:#64748b; text-align:center; font-size:13px;">Data siswa kosong. Klik "Update Siswa" saat online.</p>`;
+      container.innerHTML = `<p style="color:#64748b; text-align:center; font-size:13px;">Data siswa kosong untuk kelas ini. Klik "Update Siswa" saat online.</p>`;
       return;
     }
 
@@ -466,10 +791,12 @@
     const student = students.find(s => s.nisn === nisn);
     const tanggal = document.getElementById("manualDate").value;
     if (student) {
-      recordAttendance(student, status, "Manual", tanggal);
+      const metodeLabel = session.role === "Admin" ? "Manual (Admin)" : `Manual (Guru Kls ${session.kelas})`;
+      recordAttendance(student, status, metodeLabel, tanggal);
     }
   }
 
+  // ==================== 5. SINKRONISASI ====================
   let isSyncing = false;
   async function syncNow(silent = false) {
     if (isSyncing) return;
@@ -481,7 +808,7 @@
     }
 
     if (!navigator.onLine) {
-      if (!silent) alert("HP masih offline. Data tetap tersimpan aman di HP.");
+      if (!silent) alert("HP masih offline. Data tetap tersimpan aman di memori lokal.");
       return;
     }
 
@@ -529,15 +856,19 @@
 
   function renderLogs() {
     const container = document.getElementById("logList");
-    if (logs.length === 0) {
+    const visibleLogs = (session && session.role === "Guru")
+      ? logs.filter(l => String(l.kelas) === String(session.kelas))
+      : logs;
+
+    if (visibleLogs.length === 0) {
       container.innerHTML = `<p style="color:#64748b; text-align:center; font-size:13px;">Belum ada catatan absensi di perangkat ini.</p>`;
       return;
     }
 
-    container.innerHTML = logs.map(l => `
+    container.innerHTML = visibleLogs.map(l => `
       <div class="log-item">
         <div>
-          <strong>${l.nama}</strong> (${l.kelas})<br>
+          <strong>${l.nama}</strong> (Kelas ${l.kelas})<br>
           <span style="color:#64748b; font-size:11px;">${l.tanggal} ${l.jam} • <b>${l.status}</b> (${l.metode})</span>
         </div>
         <span class="badge-sync ${l.synced ? 'badge-synced' : 'badge-pending'}">
@@ -551,6 +882,162 @@
     logs = logs.filter(l => !l.synced);
     localStorage.setItem(LS_LOGS, JSON.stringify(logs));
     renderLogs();
+  }
+
+  // ==================== 6. MENU ADMIN: INPUT SISWA ====================
+  async function submitNewStudent() {
+    const nisn = document.getElementById("inNisn").value.trim();
+    const nama = document.getElementById("inNama").value.trim();
+    const kelas = document.getElementById("inKelas").value;
+
+    if (!nisn || !nama) {
+      alert("NISN dan Nama Lengkap wajib diisi.");
+      return;
+    }
+
+    if (students.some(s => s.nisn === nisn)) {
+      alert("NISN tersebut sudah ada di daftar siswa!");
+      return;
+    }
+
+    if (!navigator.onLine) {
+      alert("Menambah siswa baru memerlukan koneksi internet agar tersimpan ke Google Sheets.");
+      return;
+    }
+
+    const btn = document.getElementById("btnAddStudent");
+    btn.disabled = true;
+    btn.textContent = "Menyimpan...";
+
+    try {
+      const res = await fetch(GAS_URL, {
+        method: "POST",
+        redirect: "follow",
+        headers: { "Content-Type": "text/plain;charset=utf-8" },
+        body: JSON.stringify({
+          action: "addStudent",
+          nisn: nisn,
+          nama: nama,
+          kelas: kelas
+        })
+      });
+      const result = await res.json();
+
+      if (result.status === "success") {
+        students.push({ nisn: nisn, nama: nama, kelas: kelas });
+        localStorage.setItem(LS_STUDENTS, JSON.stringify(students));
+        document.getElementById("inNisn").value = "";
+        document.getElementById("inNama").value = "";
+        populateClassFilter();
+        refreshCounters();
+        renderAdminStudentList();
+        alert("Siswa berhasil ditambahkan ke database!");
+      } else {
+        alert("Gagal menambah siswa: " + result.message);
+      }
+    } catch (err) {
+      alert("Gagal terhubung ke server Google Sheets.");
+    } finally {
+      btn.disabled = false;
+      btn.textContent = "Simpan Siswa ke Database";
+    }
+  }
+
+  function renderAdminStudentList() {
+    document.getElementById("adminStudentTotal").textContent = students.length;
+    const container = document.getElementById("adminStudentList");
+    if (students.length === 0) {
+      container.innerHTML = `<p style="color:#64748b; font-size:13px; text-align:center;">Belum ada data siswa.</p>`;
+      return;
+    }
+    const sorted = [...students].sort((a, b) => String(a.kelas).localeCompare(String(b.kelas)) || a.nama.localeCompare(b.nama));
+    container.innerHTML = sorted.map((s, idx) => `
+      <div class="log-item">
+        <div>
+          <strong>${idx + 1}. ${s.nama}</strong><br>
+          <span style="color:#64748b; font-size:11px;">NISN: ${s.nisn} • Kelas ${s.kelas}</span>
+        </div>
+      </div>
+    `).join("");
+  }
+
+  // ==================== 7. MENU ADMIN: CETAK REKAP ABSENSI ====================
+  async function loadServerRecap() {
+    const startDate = document.getElementById("recapStartDate").value;
+    const endDate = document.getElementById("recapEndDate").value;
+    const targetKelas = document.getElementById("recapKelas").value;
+
+    let sourceRecords = [...logs];
+
+    if (navigator.onLine) {
+      const btn = document.getElementById("btnLoadRecap");
+      btn.disabled = true;
+      btn.textContent = "Memuat...";
+      try {
+        const res = await fetch(`${GAS_URL}?action=getRecap`, { redirect: "follow" });
+        const data = await res.json();
+        if (data.status === "success" && Array.isArray(data.records)) {
+          // Gabungkan data server dengan antrean lokal yang belum terkirim
+          const serverMap = new Map(data.records.map(r => [r.id, r]));
+          logs.filter(l => !l.synced).forEach(l => serverMap.set(l.id, l));
+          sourceRecords = Array.from(serverMap.values());
+        }
+      } catch (e) {
+        alert("Gagal mengambil data terbaru dari server, menampilkan data lokal yang tersimpan.");
+      } finally {
+        btn.disabled = false;
+        btn.textContent = "Tampilkan Rekap";
+      }
+    }
+
+    const filteredStudents = students
+      .filter(s => targetKelas === "ALL" || String(s.kelas) === targetKelas)
+      .sort((a, b) => String(a.kelas).localeCompare(String(b.kelas)) || a.nama.localeCompare(b.nama));
+
+    const tbody = document.getElementById("recapTableBody");
+    if (filteredStudents.length === 0) {
+      tbody.innerHTML = `<tr><td colspan="9">Data siswa kosong.</td></tr>`;
+      return;
+    }
+
+    document.getElementById("printPeriodLabel").textContent =
+      `REKAPITULASI KEHADIRAN SISWA (${targetKelas === "ALL" ? "SEMUA KELAS" : "KELAS " + targetKelas}) • PERIODE: ${startDate} s.d. ${endDate}`;
+
+    const todayFormatted = new Date().toLocaleDateString("id-ID", { day: "numeric", month: "long", year: "numeric" });
+    document.getElementById("printDateSign").textContent = `Karanggayam, ${todayFormatted}`;
+
+    tbody.innerHTML = filteredStudents.map((s, idx) => {
+      const sLogs = sourceRecords.filter(r =>
+        r.nisn === s.nisn &&
+        (!startDate || r.tanggal >= startDate) &&
+        (!endDate || r.tanggal <= endDate)
+      );
+
+      let h = 0, sk = 0, iz = 0, al = 0;
+      sLogs.forEach(r => {
+        if (r.status === "Hadir") h++;
+        else if (r.status === "Sakit") sk++;
+        else if (r.status === "Izin") iz++;
+        else if (r.status === "Alpa") al++;
+      });
+
+      const total = h + sk + iz + al;
+      const pct = total > 0 ? Math.round((h / total) * 100) + "%" : "0%";
+
+      return `
+        <tr>
+          <td>${idx + 1}</td>
+          <td>${s.nisn}</td>
+          <td class="text-left">${s.nama}</td>
+          <td>Kelas ${s.kelas}</td>
+          <td>${h}</td>
+          <td>${sk}</td>
+          <td>${iz}</td>
+          <td>${al}</td>
+          <td><strong>${pct}</strong></td>
+        </tr>
+      `;
+    }).join("");
   }
 </script>
 </body>
