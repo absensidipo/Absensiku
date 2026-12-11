@@ -7,6 +7,7 @@
   <link rel="manifest" href="./manifest.json" />
   <meta name="theme-color" content="#1d4ed8" />
   <script src="./html5-qrcode.min.js"></script>
+  <script src="./xlsx.full.min.js"></script>
   <style>
     :root {
       --primary: #1d4ed8;
@@ -148,7 +149,7 @@
     .scan-feedback.ok { display: block; background: #dcfce7; color: #166534; border: 1px solid #86efac; }
     .scan-feedback.err { display: block; background: #fee2e2; color: #991b1b; border: 1px solid #fca5a5; }
 
-    select, input[type="text"], input[type="password"], input[type="date"] {
+    select, input[type="text"], input[type="password"], input[type="date"], input[type="file"] {
       width: 100%;
       padding: 10px;
       border: 1px solid #cbd5e1;
@@ -203,6 +204,17 @@
     }
     .badge-pending { background: #fef3c7; color: #92400e; }
     .badge-synced { background: #dcfce7; color: #166534; }
+
+    .hint-box {
+      background: #eff6ff;
+      border: 1px solid #bfdbfe;
+      color: #1e3a8a;
+      padding: 10px;
+      border-radius: 8px;
+      font-size: 12px;
+      margin-bottom: 10px;
+      line-height: 1.45;
+    }
 
     /* TABEL CETAK REKAP ADMIN */
     .table-wrap { overflow-x: auto; margin-top: 10px; }
@@ -352,8 +364,23 @@
       </div>
     </div>
 
-    <!-- TAB 4: KELOLA SISWA (TAMBAH, EDIT, HAPUS, EXPORT EXCEL) -->
+    <!-- TAB 4: KELOLA SISWA (IMPORT EXCEL, TAMBAH, EDIT, HAPUS, EXPORT EXCEL) -->
     <div id="tab-siswa" class="section">
+      <!-- KARTU IMPORT EXCEL -->
+      <div class="card">
+        <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; margin-bottom:8px;">
+          <h3 style="margin:0; font-size:15px;">Import Siswa dari Excel</h3>
+          <button class="btn btn-outline btn-sm" onclick="downloadExcelTemplate()">Download Template</button>
+        </div>
+        <div class="hint-box">
+          Siapkan file Excel (<b>.xlsx / .xls / .csv</b>) dengan header baris pertama:<br>
+          <b>NISN</b> | <b>Nama</b> | <b>Kelas</b> (isi Kelas dengan angka <b>7</b>, <b>8</b>, atau <b>9</b>).
+        </div>
+        <input type="file" id="excelFileInput" accept=".xlsx,.xls,.csv" />
+        <button id="btnImportExcel" class="btn btn-success btn-block" onclick="handleImportExcel()">Import File Excel ke Database</button>
+      </div>
+
+      <!-- KARTU FORM INPUT / EDIT SATUAN -->
       <div class="card">
         <h3 id="studentFormTitle" style="margin:0 0 12px; font-size:15px;">Tambah Data Siswa Baru</h3>
         <input type="hidden" id="editOldNisn" value="" />
@@ -379,10 +406,11 @@
         </div>
       </div>
 
+      <!-- KARTU DAFTAR SISWA -->
       <div class="card">
         <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:10px;">
           <strong>Daftar Siswa (<span id="adminStudentTotal">0</span>)</strong>
-          <button class="btn btn-success btn-sm" onclick="exportStudentsExcel()">Export Excel Siswa</button>
+          <button class="btn btn-outline btn-sm" onclick="exportStudentsExcel()">Export Excel Siswa</button>
         </div>
         <input type="text" id="adminSearchSiswa" placeholder="Cari siswa untuk diedit/dihapus..." onkeyup="renderAdminStudentList()" />
         <div id="adminStudentList" style="max-height:360px; overflow-y:auto;"></div>
@@ -883,7 +911,106 @@
     renderLogs();
   }
 
-  // ==================== 6. MENU ADMIN: KELOLA SISWA (TAMBAH, EDIT, HAPUS) ====================
+  // ==================== 6. IMPORT EXCEL SISWA ====================
+  function downloadExcelTemplate() {
+    if (typeof XLSX === "undefined") {
+      alert("Library Excel (xlsx.full.min.js) belum termuat. Pastikan file sudah diunggah ke GitHub.");
+      return;
+    }
+    const sampleRows = [
+      { NISN: "0123456789", Nama: "Ahmad Fauzan", Kelas: "7" },
+      { NISN: "0123456790", Nama: "Siti Aminah", Kelas: "8" },
+      { NISN: "0123456791", Nama: "Budi Santoso", Kelas: "9" }
+    ];
+    const ws = XLSX.utils.json_to_sheet(sampleRows);
+    ws["!cols"] = [{ wch: 16 }, { wch: 30 }, { wch: 10 }];
+    const wb = XLSX.utils.book_new();
+    XLSX.utils.book_append_sheet(wb, ws, "DataSiswa");
+    XLSX.writeFile(wb, "Template_Import_Siswa_SPANDIGO.xlsx");
+  }
+
+  async function handleImportExcel() {
+    if (typeof XLSX === "undefined") {
+      alert("Library Excel (xlsx.full.min.js) belum termuat. Pastikan file sudah diunggah ke GitHub.");
+      return;
+    }
+    const fileInput = document.getElementById("excelFileInput");
+    if (!fileInput.files || fileInput.files.length === 0) {
+      alert("Pilih file Excel (.xlsx / .xls / .csv) terlebih dahulu.");
+      return;
+    }
+    if (!navigator.onLine) {
+      alert("Import Excel memerlukan koneksi internet agar data tersimpan ke Google Sheets.");
+      return;
+    }
+
+    const file = fileInput.files[0];
+    const btn = document.getElementById("btnImportExcel");
+    btn.disabled = true;
+    btn.textContent = "Membaca File Excel...";
+
+    try {
+      const buffer = await file.arrayBuffer();
+      const workbook = XLSX.read(buffer, { type: "array" });
+      const firstSheet = workbook.Sheets[workbook.SheetNames[0]];
+      const rawRows = XLSX.utils.sheet_to_json(firstSheet, { defval: "" });
+
+      if (rawRows.length === 0) {
+        alert("File Excel kosong atau tidak memiliki baris data.");
+        return;
+      }
+
+      // Pemetaan kolom fleksibel (mendukung huruf besar/kecil: NISN/nisn, Nama/Nama Lengkap, Kelas/kelas)
+      const parsedStudents = [];
+      rawRows.forEach(row => {
+        const keys = Object.keys(row);
+        const nisnKey  = keys.find(k => k.trim().toLowerCase().includes("nisn"));
+        const namaKey  = keys.find(k => k.trim().toLowerCase().includes("nama"));
+        const kelasKey = keys.find(k => k.trim().toLowerCase().includes("kelas"));
+
+        const nisn  = nisnKey  ? String(row[nisnKey]).trim()  : "";
+        const nama  = namaKey  ? String(row[namaKey]).trim()  : "";
+        let kelas   = kelasKey ? String(row[kelasKey]).trim().replace(/[^0-9]/g, "") : "";
+
+        if (nisn && nama && (kelas === "7" || kelas === "8" || kelas === "9")) {
+          parsedStudents.push({ nisn: nisn, nama: nama, kelas: kelas });
+        }
+      });
+
+      if (parsedStudents.length === 0) {
+        alert("Tidak ditemukan baris valid. Pastikan kolom bernama NISN, Nama, dan Kelas (7, 8, atau 9).");
+        return;
+      }
+
+      btn.textContent = `Mengunggah ${parsedStudents.length} Siswa...`;
+
+      const res = await fetch(GAS_URL, {
+        method: "POST",
+        redirect: "follow",
+        headers: { "Content-Type": "text/plain;charset=utf-8" },
+        body: JSON.stringify({
+          action: "importStudents",
+          students: parsedStudents
+        })
+      });
+      const result = await res.json();
+
+      if (result.status === "success") {
+        fileInput.value = "";
+        await downloadStudents();
+        alert(`Import selesai!\n• Berhasil ditambahkan: ${result.inserted} siswa\n• Dilewati (duplikat/tidak valid): ${result.skipped} baris`);
+      } else {
+        alert("Gagal import ke Google Sheets: " + result.message);
+      }
+    } catch (err) {
+      alert("Terjadi kesalahan saat membaca atau mengirim file Excel.");
+    } finally {
+      btn.disabled = false;
+      btn.textContent = "Import File Excel ke Database";
+    }
+  }
+
+  // ==================== 7. MENU ADMIN: KELOLA SISWA (TAMBAH, EDIT, HAPUS) ====================
   function startEditStudent(nisn) {
     const st = students.find(s => s.nisn === nisn);
     if (!st) return;
@@ -899,7 +1026,7 @@
     btnSave.className = "btn btn-warning";
     document.getElementById("btnCancelEdit").style.display = "inline-block";
 
-    document.getElementById("tab-siswa").scrollIntoView({ behavior: "smooth" });
+    document.getElementById("studentFormTitle").scrollIntoView({ behavior: "smooth" });
   }
 
   function resetStudentForm() {
@@ -1044,7 +1171,7 @@
     `).join("");
   }
 
-  // ==================== 7. EXPORT EXCEL (.XLS) ====================
+  // ==================== 8. EXPORT EXCEL (.XLS) ====================
   function downloadExcelFile(htmlTableContent, filename) {
     const template = `
       <html xmlns:o="urn:schemas-microsoft-com:office:office"
@@ -1158,7 +1285,7 @@
     downloadExcelFile(tableHtml, `Rekap_Absensi_${labelKelas}_${startDate}_sd_${endDate}.xls`);
   }
 
-  // ==================== 8. MENU ADMIN: CETAK REKAP ABSENSI ====================
+  // ==================== 9. MENU ADMIN: CETAK REKAP ABSENSI ====================
   async function loadServerRecap() {
     const startDate = document.getElementById("recapStartDate").value;
     const endDate = document.getElementById("recapEndDate").value;
