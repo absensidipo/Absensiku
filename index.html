@@ -6,7 +6,6 @@
   <title>Absensi Offline - SMP Pangeran Diponegoro</title>
   <link rel="manifest" href="./manifest.json" />
   <meta name="theme-color" content="#1d4ed8" />
-  <!-- Library QR/Barcode Lokal (Wajib sejajar dengan index.html) -->
   <script src="./html5-qrcode.min.js"></script>
   <style>
     :root {
@@ -236,7 +235,6 @@
 </div>
 
 <script>
-  // GANTI DENGAN URL WEB APP GOOGLE APPS SCRIPT ANDA
   const GAS_URL = "https://script.google.com/macros/s/AKfycbxhFRUdSyKG6kTsYXr3ZZiVtjeVEtpQuXUyION9gv3aqMJhy0JLRPtJZz8k1PD5_Ii3/exec";
 
   const LS_STUDENTS = "spandigo_students_v1";
@@ -249,12 +247,10 @@
   let lastScannedCode = "";
   let lastScannedTime = 0;
 
-  // Registrasi Service Worker untuk akses Offline
   if ("serviceWorker" in navigator) {
     navigator.serviceWorker.register("./sw.js").catch(err => console.warn("SW gagal:", err));
   }
 
-  // Inisialisasi awal
   document.getElementById("manualDate").value = getTodayDate();
   updateNetworkUI();
   populateClassFilter();
@@ -262,14 +258,13 @@
   renderManualList();
   renderLogs();
 
-  // Otomatis unduh master siswa jika memori HP masih kosong & sedang online
   if (students.length === 0 && navigator.onLine) {
     downloadStudents();
   }
 
   window.addEventListener("online", () => {
     updateNetworkUI();
-    syncNow(); // Otomatis kirim antrean saat sinyal kembali
+    syncNow();
   });
   window.addEventListener("offline", updateNetworkUI);
 
@@ -304,14 +299,13 @@
     if (tabName === "rekap") renderLogs();
   }
 
-  // 1. UNDUH MASTER DATA SISWA DARI GOOGLE SHEETS
   async function downloadStudents() {
     if (!navigator.onLine) {
       alert("HP sedang offline. Data siswa akan menggunakan cache terakhir di HP.");
       return;
     }
     try {
-      const res = await fetch(`${GAS_URL}?action=getStudents`,{ redirect: "follow" });
+      const res = await fetch(`${GAS_URL}?action=getStudents`, { redirect: "follow" });
       const data = await res.json();
       if (data.status === "success" && Array.isArray(data.students)) {
         students = data.students;
@@ -337,7 +331,6 @@
     });
   }
 
-  // 2. LOGIKA KAMERA SCANNER QR/BARCODE
   async function toggleCamera() {
     const btn = document.getElementById("btnCamToggle");
     if (isScanning && html5QrCode) {
@@ -366,12 +359,10 @@
   function onScanSuccess(decodedText) {
     const cleanCode = String(decodedText).trim();
     const now = Date.now();
-    // Jeda 2.5 detik untuk kode yang sama agar tidak terpindai berulang kali seketika
     if (cleanCode === lastScannedCode && (now - lastScannedTime) < 2500) return;
     lastScannedCode = cleanCode;
     lastScannedTime = now;
 
-    // Ekstrak NISN jika QR berisi teks panjang atau langsung NISN
     const matchedStudent = students.find(s => cleanCode.includes(s.nisn) || s.nisn === cleanCode);
     const fb = document.getElementById("scanFeedback");
 
@@ -400,7 +391,6 @@
     } catch (e) {}
   }
 
-  // 3. SIMPAN ABSENSI KE MEMORI LOKAL (OFFLINE-FIRST)
   function recordAttendance(student, status, metode, tanggal) {
     const idUnik = `${tanggal}_${student.nisn}`;
     const jam = getCurrentTime();
@@ -429,13 +419,11 @@
     renderManualList();
     renderLogs();
 
-    // Jika sedang online, langsung coba kirim ke server di latar belakang
     if (navigator.onLine) {
       syncNow(true);
     }
   }
 
-  // 4. TAMPILAN ABSEN MANUAL PER KELAS
   function renderManualList() {
     const container = document.getElementById("manualList");
     const kls = document.getElementById("filterKelas").value;
@@ -482,7 +470,6 @@
     }
   }
 
-  // 5. SINKRONISASI ANTREAN KE GOOGLE SHEETS
   let isSyncing = false;
   async function syncNow(silent = false) {
     if (isSyncing) return;
@@ -505,14 +492,14 @@
 
     try {
       const res = await fetch(GAS_URL, {
-     method: "POST",
-     redirect: "follow",
-     headers: { "Content-Type": "text/plain;charset=utf-8" },
-     body: JSON.stringify({
-       action: "syncAttendance",
-       records: pendingRecords
-     })
-   });
+        method: "POST",
+        redirect: "follow",
+        headers: { "Content-Type": "text/plain;charset=utf-8" },
+        body: JSON.stringify({
+          action: "syncAttendance",
+          records: pendingRecords
+        })
+      });
       const result = await res.json();
 
       if (result.status === "success") {
