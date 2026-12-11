@@ -1,4 +1,4 @@
-const CACHE_NAME = "absensi-spandigo-v2";
+const CACHE_NAME = "absensi-spandigo-v3";
 const ASSETS_TO_CACHE = [
   "./",
   "./index.html",
