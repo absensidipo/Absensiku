@@ -311,7 +311,7 @@
       return;
     }
     try {
-      const res = await fetch(`${GAS_URL}?action=getStudents`),{ redirect: "follow" });
+      const res = await fetch(`${GAS_URL}?action=getStudents`,{ redirect: "follow" });
       const data = await res.json();
       if (data.status === "success" && Array.isArray(data.students)) {
         students = data.students;
